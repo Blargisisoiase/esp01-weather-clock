@@ -11,11 +11,17 @@ The stock firmware for these kits needs an account and API key with a Chinese we
 ## Repository layout
 
 ```
-firmware/weather_clock/weather_clock.ino   the firmware (open this folder in the Arduino IDE)
-tools/make_badapple.py                     optional: converts your own video for the video layout
-tools/sprites/                             the icon generator
-docs/                                      photos and wiring pictures
+firmware/weather_clock/weather_clock.ino          the full firmware (settings page included)
+firmware/weather_clock_simple/                    the simple firmware (no settings page; see below)
+tools/make_badapple.py                            optional: converts your own video for the video layout
+tools/sprites/                                    the icon generator
+docs/                                             photos and wiring pictures
 ```
+
+## Two builds: full and simple
+
+- **Full** (`firmware/weather_clock/`): everything below, including the settings page on your home network.
+- **Simple** (`firmware/weather_clock_simple/`): the same screens and the same first-time setup (below), but **no settings page afterwards** and the clock's IP is not shown at boot. On the setup page you enter your Wi-Fi **and your latitude/longitude**; the location is saved in flash and used after every restart. Everything else is fixed in the code at the defaults below (°F, 12-hour, mph wind, Detailed layout, upside-down screen, Cerritos as the fallback location) — change them in `defaultSettings()` and re-flash. Because there is no web page on your network after setup, there is also nothing to password-protect or attack there. To change Wi-Fi or location later, erase the ESP's Wi-Fi settings (Arduino IDE: Tools → Erase Flash → "Only Sketch + WiFi Settings", then re-upload) and the setup page returns on the next boot.
 
 ## Features
 
@@ -108,7 +114,8 @@ Size: an earlier build of this firmware reported about 491 KB of code in flash (
 1. Power the clock. The screen shows **"Join: WeatherClock"** and a password such as `Pass: 12345678`. The password is random and changes every boot.
 2. On your phone, join the **WeatherClock** network with that password. If the phone says "no internet", stay connected and turn mobile data off.
 3. Open `http://192.168.4.1`, choose your **2.4 GHz** network, enter its password and save.
-4. The clock reconnects, shows its IP address for 10 seconds, then starts showing the time and weather. The setup network only reappears if the saved Wi-Fi can't be reached or you press **Forget Wi-Fi**.
+   - **Simple build:** the same page also has **Latitude** and **Longitude** fields — fill those in before saving (decimal degrees, e.g. `33.8644` and `-118.0539`; long-press a spot in Google Maps to get them). The location is saved with the Wi-Fi.
+4. The clock reconnects and starts showing the time and weather. The full build also shows its IP address for 10 seconds (that's the settings page address); the simple build skips that because it has no settings page. The setup network only reappears if the saved Wi-Fi can't be reached or you press **Forget Wi-Fi** (full build).
 
 The setup window closes after 5 minutes. Power-cycle to open it again. If a saved network can't be reached at power-up, the setup network is offered for 2 minutes and then the clock runs on its own and keeps retrying the saved network in the background.
 
@@ -150,7 +157,8 @@ The page answers a few seconds after the clock joins Wi-Fi. It may be slow for a
 
 ## Security notes
 
-- The settings page runs on your local network only. It is not reachable from the internet unless you forward a port (don't).
+- **Simple build:** after setup there is no web server on the clock at all. The only web page it ever serves is the first-time setup page, on its own temporary `WeatherClock` network, protected by the random per-boot password shown on the screen, and only while that network is up (5 minutes at first boot, 2 minutes if a saved network is unreachable).
+- The settings page (full build) runs on your local network only. It is not reachable from the internet unless you forward a port (don't).
 - It uses plain HTTP, so the optional password and settings travel **unencrypted** over your Wi-Fi. Keep untrusted devices on a separate guest network.
 - Without a password, anyone on your Wi-Fi can change the clock's settings.
 - Protections included: requests must be addressed to the clock's own name or IP and saves must come from its own page (blocks other websites from changing settings), 8 wrong password attempts lock the page for 60 seconds, and the setup network has a random per-boot password.

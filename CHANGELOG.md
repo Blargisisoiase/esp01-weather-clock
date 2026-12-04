@@ -1,5 +1,11 @@
 # Changelog
 
+## Simple build 0.2.1-simple (in `firmware/weather_clock_simple/`)
+
+- Same display layouts and first-time setup as 0.1.0, but the settings web page, mDNS, and the boot IP screen are removed — after setup the clock runs no web server.
+- The first-time setup page (192.168.4.1, behind the random per-boot AP password) now also takes latitude/longitude; the location and the learned time zone offset are the only things saved in flash. All other settings are fixed defaults in the code.
+- Not yet compiled in the Arduino IDE or tested on hardware — the full build below is the hardware-tested one.
+
 ## 0.1.0 (first release; core functions confirmed on the author's hardware — Wi-Fi, time/weather display, and the settings page via IP — some features not yet individually confirmed on hardware)
 
 - Offline screen: after Wi-Fi has been down ~20 s, Detailed, Simple and Weather only show "No connection", the time and the date from the internal clock.
