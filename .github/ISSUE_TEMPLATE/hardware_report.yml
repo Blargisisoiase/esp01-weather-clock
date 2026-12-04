@@ -1,0 +1,19 @@
+name: Works on my kit / different kit
+description: Report that this works (or what differs) on another kit or board revision
+body:
+  - type: input
+    id: kit
+    attributes:
+      label: Kit name or listing link
+    validations: { required: true }
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options: ["Works", "Works with changes", "Does not work"]
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: OLED pins (SDA/SCL on which GPIO), flash size, anything that differed, photos of the board

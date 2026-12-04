@@ -1,0 +1,29 @@
+name: Bug report
+description: Something does not work as described
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version
+      description: Shown at the bottom of the settings page, or the release you flashed
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: serial
+    attributes:
+      label: Serial monitor output (115200 baud)
+      description: Paste anything printed around the problem. Remove your Wi-Fi name if you wish.
+      render: text
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Kit name or seller link, a photo of the base board if you can, Arduino IDE version, ESP8266 core version, board settings, the "Sketch uses" line

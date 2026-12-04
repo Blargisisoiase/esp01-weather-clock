@@ -1,0 +1,18 @@
+# Never publish these
+original.bin
+*.bin
+badapple.h
+*.mp4
+*.mkv
+*.webm
+*.avi
+*.mov
+
+# Build output / editor files
+build/
+*.elf
+*.map
+*.hex
+.vscode/
+.DS_Store
+__pycache__/

@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0 (first release; core functions confirmed on the author's hardware — Wi-Fi, time/weather display, and the settings page via IP — some features not yet individually confirmed on hardware)
+
+- Offline screen: after Wi-Fi has been down ~20 s, Detailed, Simple and Weather only show "No connection", the time and the date from the internal clock.
+- The clock keeps running when Wi-Fi drops and reconnects on its own instead of restarting; the time zone is saved in flash so the time stays correct after a restart. Wi-Fi power saving is turned off so the settings page answers reliably.
+- Settings are reset to defaults when updating from a build that predates this entry (the saved settings layout changed).
+
+- Open-Meteo weather (no API key) with NTP time; time zone follows the location.
+- Four screen layouts: Detailed, Simple, Clock only, Weather only. Optional Bad Apple video layout (you supply the video).
+- Settings page on the local network: location with city search, units, 12/24-hour, wind, rotation, layout, brightness, dimming, screen-off schedule, optional password, forget Wi-Fi.
+- Optional layout button on RX (GPIO3).
+- Day/night/sunset icons from sunrise and sunset times; dimming until sunrise.
+- Self-recovery restarts and a corner mark for stale weather or Wi-Fi down.
+- Setup network has a random per-boot password; the settings page is protected against cross-site requests and password guessing.
