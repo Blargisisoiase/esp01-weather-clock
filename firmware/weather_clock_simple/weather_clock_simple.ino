@@ -4,7 +4,7 @@
   time, weekday, month and day.
   Weather: Open-Meteo (no account or API key). Time: NTP.
   Wi-Fi setup: on every boot the clock first opens a network called
-  "WeatherClock" for a 20-second setup window (the window stays open while a
+  "WeatherClock" for a 30-second setup window (the window stays open while a
   phone is connected to it). Join it from a phone, open 192.168.4.1, pick
   your 2.4 GHz network, enter its password, and fill in your
   latitude/longitude on the same page. If nobody uses the window, the clock
@@ -47,7 +47,7 @@ const int NUM_LAYOUTS = HAVE_BADAPPLE ? 5 : 4;   // Detailed, Simple, Clock only
 const int BTN_PIN = 3;                           // GPIO3 = the ESP-01's RX pin; free because Serial is TX-only
 
 // ---------------- Settings ----------------
-const char* FW_VERSION = "0.3.0-simple";           // simple version: no settings web page
+const char* FW_VERSION = "0.3.1-simple";           // simple version: no settings web page
 const char* AP_NAME = "WeatherClock";              // Wi-Fi setup network name
 const unsigned long WEATHER_MS = 15UL * 60 * 1000; // weather refresh interval
 const int NEAR_SUN_MIN = 60;    // minutes around sunrise/sunset that show the sunset icon
@@ -1097,10 +1097,10 @@ void setup() {
   wm.setMenu(menu);
   snprintf(apPass, sizeof apPass, "%08lu", (unsigned long)(RANDOM_REG32 % 100000000UL));
   bool saved = wm.getWiFiIsSaved();
-  // Boot setup window: the setup network opens first, for 20 seconds.
+  // Boot setup window: the setup network opens first, for 30 seconds.
   // WiFiManager keeps the portal up while a phone is connected to the
-  // setup network, so the 20 seconds only runs out when nobody is using it.
-  wm.setConfigPortalTimeout(20);
+  // setup network, so the 30 seconds only runs out when nobody is using it.
+  wm.setConfigPortalTimeout(30);
   bool connected = wm.startConfigPortal(AP_NAME, apPass);
   if (setupPortalOpened) applySetupLocation(latParam.getValue(), lonParam.getValue());
   if (!connected && saved) {

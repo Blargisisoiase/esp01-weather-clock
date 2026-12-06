@@ -1,8 +1,13 @@
 # Changelog
 
+## Simple build 0.3.1-simple
+
+- Setup window idle timeout changed from 20 to 30 seconds (still stays open while a phone is connected to the setup network). No other changes from 0.3.0-simple.
+
+
 ## Simple build 0.3.0-simple
 
-- Every boot now opens a 20-second setup window first (the setup network stays up while a phone is connected to it). Ignoring the window boots normally on the saved Wi-Fi/location; using it changes Wi-Fi and/or location with no flash erase. Connection loss still never wipes anything and retries forever.
+- Every boot now opens a setup window first (30 seconds as of 0.3.1) (the setup network stays up while a phone is connected to it). Ignoring the window boots normally on the saved Wi-Fi/location; using it changes Wi-Fi and/or location with no flash erase. Connection loss still never wipes anything and retries forever.
 - Supersedes 0.2.1-simple below, where changing location required erasing flash.
 
 
