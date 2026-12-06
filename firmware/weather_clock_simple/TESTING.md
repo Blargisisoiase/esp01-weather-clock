@@ -23,13 +23,45 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 5. Wire IO0 to GND at power-up (see above), upload, remove the IO0 wire, power-cycle.
 
 ## What to check
-1. On EVERY boot the screen first shows "Join: WeatherClock", a Pass: number, and "Open 192.168.4.1" — that's the 30-second setup window. While your phone is connected to the WeatherClock network the window stays open; if nobody joins, it closes after ~30 seconds.
-2. First run: join WeatherClock Wi-Fi with that password, open http://192.168.4.1
-3. Pick your 2.4 GHz network, enter its password, AND fill in Latitude / Longitude (decimal degrees) on the same page, then save
-4. Clock should connect and show time + weather for YOUR location (not Cerritos)
-5. Power-cycle and DON'T touch the setup window: after ~30 seconds (plus up to ~15 seconds to connect) it should join the saved Wi-Fi on its own and show time/weather. No IP shown.
-6. Power-cycle again and use the window to change the location (re-pick the network, re-enter its password, change Latitude/Longitude, save): the clock should come up with the new location — no flash erase needed.
-7. Optional: open Serial Monitor (115200) — look for "Setup location saved: <lat>, <lon>" and "Weather updated"
+
+### Compile & flash
+- [ ] Compiles with no errors (libraries: WiFiManager, U8g2, ArduinoJson 7.x; board: Generic ESP8266 Module, Flash 1MB FS:none)
+- [ ] Uploads and the clock boots after removing the IO0 wire and power-cycling
+
+### Setup window (every boot)
+- [ ] Screen shows "Join: WeatherClock", a Pass: number, and "Open 192.168.4.1"
+- [ ] Joining with the wrong password fails; the shown password works
+- [ ] The password is different on the next boot
+- [ ] While your phone is connected to the WeatherClock network, the window stays open past 30 seconds
+- [ ] With nobody connected, the window closes after ~30 seconds
+
+### First-time setup
+- [ ] At http://192.168.4.1 the page lists nearby 2.4 GHz networks
+- [ ] Latitude and Longitude fields are on the same page as the Wi-Fi choice
+- [ ] Save with your Wi-Fi + your lat/lon: clock connects and shows time + weather for YOUR location (not Cerritos)
+- [ ] Serial Monitor (115200) shows "Setup location saved: <your lat>, <your lon>" and "Weather updated"
+- [ ] Weather looks right: temp, high/low, condition, rain %, wind all plausible for where you are
+
+### Normal boot (ignore the window)
+- [ ] Power-cycle, don't touch setup: after the ~30 s window (plus up to ~15 s to connect) it joins the saved Wi-Fi on its own
+- [ ] No IP address is shown; no settings page exists if you browse to the clock's IP
+- [ ] Time is correct for your time zone, including AM/PM
+
+### Changing things (no flash erase)
+- [ ] Power-cycle, use the window: change ONLY the location (re-pick network, re-enter password, new lat/lon) → clock comes up showing the new location's weather
+- [ ] Power-cycle, use the window: switch to a different Wi-Fi network → clock connects to the new network and keeps working after another power-cycle
+
+### Losing connection
+- [ ] Turn the router off (or walk the clock out of range) while running: after ~20 s the "No connection" screen appears with the time still counting
+- [ ] Leave it >45 min if you can: corner mark shows stale weather (or just trust the code on this one)
+- [ ] Router back on: clock reconnects by itself within ~30 s, weather refreshes a few seconds later, normal layout returns
+- [ ] Saved Wi-Fi and location are NOT wiped by any of this — no setup needed after a dropout
+
+### Display & extras
+- [ ] Detailed layout: icon, temp, H/L, condition, rain %, wind + arrow, time, date all fit, nothing overlapping or cut off
+- [ ] Screen dims at night (from midnight until sunrise) and brightens again in the morning
+- [ ] If you have the button wired: each press cycles Detailed → Simple → Clock only → Weather only, and a power-cycle returns to Detailed
+- [ ] Unplug mid-run and plug back in: it recovers on its own through the normal boot flow
 
 ## Notes
 - No settings page in this build. To change Wi-Fi/location later: power-cycle and use the 30-second setup window. Erasing flash is no longer needed for changes.
