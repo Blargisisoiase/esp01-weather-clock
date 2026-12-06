@@ -3,10 +3,13 @@
   ONE screen: weather icon, temperature, high/low, condition, rain chance,
   time, weekday, month and day.
   Weather: Open-Meteo (no account or API key). Time: NTP.
-  Wi-Fi setup: on first boot the clock opens a network called "WeatherClock".
-  Join it from a phone, open 192.168.4.1, pick your 2.4 GHz network, enter its
-  password, and fill in your latitude/longitude on the same page. That page
-  only exists during first-time setup (or when the saved network is gone).
+  Wi-Fi setup: on every boot the clock first opens a network called
+  "WeatherClock" for a 20-second setup window (the window stays open while a
+  phone is connected to it). Join it from a phone, open 192.168.4.1, pick
+  your 2.4 GHz network, enter its password, and fill in your
+  latitude/longitude on the same page. If nobody uses the window, the clock
+  connects to the saved Wi-Fi and runs as normal. Power-cycle to change
+  Wi-Fi or location; a lost connection never erases anything.
   SIMPLE / NO-WEB VERSION: there is no settings web page on your home network
   and the clock's IP is not shown at boot. Only the setup location and the
   learned time zone offset are saved in flash. Units, 12/24 hour, wind,
@@ -44,7 +47,7 @@ const int NUM_LAYOUTS = HAVE_BADAPPLE ? 5 : 4;   // Detailed, Simple, Clock only
 const int BTN_PIN = 3;                           // GPIO3 = the ESP-01's RX pin; free because Serial is TX-only
 
 // ---------------- Settings ----------------
-const char* FW_VERSION = "0.2.1-simple";           // simple version: no settings web page
+const char* FW_VERSION = "0.3.0-simple";           // simple version: no settings web page
 const char* AP_NAME = "WeatherClock";              // Wi-Fi setup network name
 const unsigned long WEATHER_MS = 15UL * 60 * 1000; // weather refresh interval
 const int NEAR_SUN_MIN = 60;    // minutes around sunrise/sunset that show the sunset icon
@@ -1090,15 +1093,25 @@ void setup() {
   wm.addParameter(&latParam);
   wm.addParameter(&lonParam);
   wm.setConnectTimeout(20);
-  wm.setConfigPortalTimeout(300);
   std::vector<const char*> menu = {"wifi", "exit"};   // hides the Update (firmware upload) button
   wm.setMenu(menu);
   snprintf(apPass, sizeof apPass, "%08lu", (unsigned long)(RANDOM_REG32 % 100000000UL));
   bool saved = wm.getWiFiIsSaved();
-  wm.setConfigPortalTimeout(saved ? 120 : 300);          // with a saved network, don't hold the clock up for long
-  bool connected = wm.autoConnect(AP_NAME, apPass);
+  // Boot setup window: the setup network opens first, for 20 seconds.
+  // WiFiManager keeps the portal up while a phone is connected to the
+  // setup network, so the 20 seconds only runs out when nobody is using it.
+  wm.setConfigPortalTimeout(20);
+  bool connected = wm.startConfigPortal(AP_NAME, apPass);
   if (setupPortalOpened) applySetupLocation(latParam.getValue(), lonParam.getValue());
-  if (!connected && !saved) ESP.restart();               // nothing saved and nobody set one up: start over
+  if (!connected && saved) {
+    // Window ignored: connect to the saved network directly (no second portal)
+    WiFi.mode(WIFI_STA);
+    WiFi.begin();
+    unsigned long t0 = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 15000) delay(100);
+    connected = WiFi.status() == WL_CONNECTED;
+  }
+  if (!connected && !saved) ESP.restart();               // first boot and nobody set it up: reopen the window
 
   // From here the clock runs even if the network is down; it keeps trying to reconnect in loop()
   WiFi.mode(WIFI_STA);
