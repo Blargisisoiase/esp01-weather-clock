@@ -111,8 +111,8 @@ Size: an earlier build of this firmware reported about 491 KB of code in flash (
 
 ## First-time Wi-Fi setup
 
-1. Power the clock. The screen shows **"Join: WeatherClock"** and a password such as `Pass: 12345678`. The password is random and changes every boot.
-2. On your phone, join the **WeatherClock** network with that password. If the phone says "no internet", stay connected and turn mobile data off.
+1. Power the clock. The screen shows a network name like **"WeatherClock-4821"** and a password such as `Pass: 12345678`. Both the name's number and the password are random and change every boot (a fresh name each time stops your laptop/phone reusing last boot's saved password and failing with a misleading "can't connect").
+2. On your phone or laptop, join the **WeatherClock-XXXX** network shown on the screen, with that password. If the phone says "no internet", stay connected and turn mobile data off.
 3. Open `http://192.168.4.1`, choose your **2.4 GHz** network, enter its password and save.
    - **Simple build:** the same page also has **Latitude** and **Longitude** fields — fill those in before saving (decimal degrees, e.g. `33.8644` and `-118.0539`; long-press a spot in Google Maps to get them). The location is saved with the Wi-Fi.
 4. The clock reconnects and starts showing the time and weather. The full build also shows its IP address for 10 seconds (that's the settings page address); the simple build skips that because it has no settings page. The setup network only reappears if the saved Wi-Fi can't be reached or you press **Forget Wi-Fi** (full build).

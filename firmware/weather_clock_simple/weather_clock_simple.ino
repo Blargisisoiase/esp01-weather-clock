@@ -48,7 +48,7 @@ const int NUM_LAYOUTS = HAVE_BADAPPLE ? 5 : 4;   // Detailed, Simple, Clock only
 const int BTN_PIN = 3;                           // GPIO3 = the ESP-01's RX pin; free because Serial is TX-only
 
 // ---------------- Settings ----------------
-const char* FW_VERSION = "0.3.3-simple";           // simple version: no settings web page
+const char* FW_VERSION = "0.3.4-simple";           // simple version: no settings web page
 const char* AP_NAME = "WeatherClock";              // Wi-Fi setup network name
 const unsigned long WEATHER_MS = 15UL * 60 * 1000; // weather refresh interval
 const int NEAR_SUN_MIN = 60;    // minutes around sunrise/sunset that show the sunset icon
@@ -160,6 +160,7 @@ unsigned long lastOkMs = 0, lastReconnectMs = 0, wifiDownSince = 0;
 bool haveOk = false;
 char apPass[9] = "";               // random password for the setup network, new every boot
 bool setupPortalOpened = false;    // the first-time setup page was shown during this boot
+char apName[20] = "";              // setup network name for this boot, e.g. "WeatherClock-4821" (unique per boot, see setup())
 const unsigned long STALE_MS   = 45UL * 60 * 1000;      // weather older than this = mark
 const unsigned long NOFETCH_MS = 2UL * 60 * 60 * 1000;  // no good weather for this long = restart
 
@@ -1030,9 +1031,17 @@ void showMessage(const char* l1, const char* l2, const char* l3) {
 
 void configModeCallback(WiFiManager* wm) {
   setupPortalOpened = true;
-  char l2[32];
-  snprintf(l2, sizeof l2, "Pass: %s", apPass);
-  showMessage("Join: WeatherClock", l2, "Open 192.168.4.1");
+  // Four lines (showMessage only fits three): the unique network name
+  // needs its own line to fit the 128 px width.
+  char l3[32];
+  snprintf(l3, sizeof l3, "Pass: %s", apPass);
+  d->clearBuffer();
+  d->setFont(u8g2_font_6x12_tr);
+  d->drawStr(0, 12, "Join:");
+  d->drawStr(0, 26, apName);
+  d->drawStr(0, 40, l3);
+  d->drawStr(0, 54, "Open 192.168.4.1");
+  d->sendBuffer();
 }
 
 // ---------------- OLED pin detection ----------------
@@ -1125,7 +1134,19 @@ void setup() {
   std::vector<const char*> menu = {"wifi", "exit"};   // hides the Update (firmware upload) button
   wm.setMenu(menu);
   snprintf(apPass, sizeof apPass, "%08lu", (unsigned long)(RANDOM_REG32 % 100000000UL));
+  // Unique setup-network name every boot ("WeatherClock-4821"). With a fixed
+  // name and a password that changes every boot, laptops/phones reuse the
+  // password they saved last boot, get rejected, and report a misleading
+  // "can't connect to this network" about half the time. A new name each
+  // boot makes the client prompt fresh instead.
+  snprintf(apName, sizeof apName, "%s-%04lu", AP_NAME, (unsigned long)(RANDOM_REG32 % 10000UL));
   bool saved = wm.getWiFiIsSaved();
+  // Stop the SDK's background attempts to reconnect to the saved network
+  // while the setup AP is up: that scanning makes the radio hop channels,
+  // which also makes the setup network intermittently unjoinable.
+  // setup() turns auto-reconnect back on once the window is over.
+  WiFi.setAutoReconnect(false);
+  WiFi.disconnect();
   // Boot setup window: the setup network opens first. The idle timeout is
   // 60 seconds on a power-on boot (plugged in / power-cycled / reset
   // button - the deliberate "I want to change something" case) and
@@ -1142,7 +1163,7 @@ void setup() {
   String resetReason = ESP.getResetReason();
   bool powerOnBoot = resetReason == "Power on" || resetReason == "External reset";
   wm.setConfigPortalTimeout(powerOnBoot ? 60 : 30);
-  bool connected = wm.startConfigPortal(AP_NAME, apPass);
+  bool connected = wm.startConfigPortal(apName, apPass);
   if (setupPortalOpened) applySetupLocation(latParam.getValue(), lonParam.getValue());
   if (!connected && saved) {
     // Window ignored: connect to the saved network directly (no second portal)

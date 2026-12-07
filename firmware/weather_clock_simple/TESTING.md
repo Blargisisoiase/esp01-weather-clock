@@ -1,4 +1,4 @@
-# Simple build — test package (v0.3.3-simple)
+# Simple build — test package (v0.3.4-simple)
 
 ## Wiring: ESP-01 to USB-serial adapter (for flashing)
 
@@ -29,8 +29,8 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Uploads and the clock boots after removing the IO0 wire and power-cycling
 
 ### Setup window (every boot)
-- [ ] Screen shows "Join: WeatherClock", a Pass: number, and "Open 192.168.4.1"
-- [ ] Joining with the wrong password fails; the shown password works
+- [ ] Screen shows "Join:", a network name like "WeatherClock-4821" (different number every boot), a Pass: number, and "Open 192.168.4.1"
+- [ ] Joining the WeatherClock-XXXX network with the wrong password fails; the shown password works. Your laptop should ask for the password fresh each boot (new network name) instead of silently reusing last boot's
 - [ ] The password is different on the next boot
 - [ ] While your phone or laptop is connected to the WeatherClock network, the window stays open past the timeout
 - [ ] Power-on boot (plug in / power-cycle), nobody connected: the window closes after ~60 seconds

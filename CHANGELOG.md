@@ -1,5 +1,10 @@
 # Changelog
 
+## Simple build 0.3.4-simple
+
+- Fixed laptops intermittently failing to join the setup network ("can't connect to this network"): the setup network name is now unique every boot (WeatherClock-XXXX), so clients no longer reuse the previous boot's saved password for the same SSID while the password itself rotates. Also disabled the SDK's background auto-reconnect during the setup window so the radio is not channel-hopping while the AP is up. The join screen now shows the full name on its own line.
+
+
 ## Simple build 0.3.3-simple
 
 - Fixed intermittent "won't connect" after the setup window: the saved-network connect after the portal closes is now a retrying helper (disconnect, settle, up to 3 attempts x 20 s, with the Wi-Fi status code printed to serial) instead of a single WiFi.begin() with a 15 s wait, which raced the AP-to-station switch. WiFiManager clean-connect is also enabled for the portal's own connect attempt.
