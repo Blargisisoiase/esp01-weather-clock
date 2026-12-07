@@ -1,4 +1,4 @@
-# Simple build — test package (v0.3.1-simple)
+# Simple build — test package (v0.3.2-simple)
 
 ## Wiring: ESP-01 to USB-serial adapter (for flashing)
 
@@ -32,8 +32,8 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Screen shows "Join: WeatherClock", a Pass: number, and "Open 192.168.4.1"
 - [ ] Joining with the wrong password fails; the shown password works
 - [ ] The password is different on the next boot
-- [ ] While your phone or laptop is connected to the WeatherClock network, the window stays open past 30 seconds
-- [ ] With nobody connected, the window closes after ~30 seconds
+- [ ] While your phone or laptop is connected to the WeatherClock network, the window stays open past the timeout
+- [ ] Power-on boot (plug in / power-cycle), nobody connected: the window closes after ~60 seconds
 
 ### First-time setup
 - [ ] At http://192.168.4.1 the page lists nearby 2.4 GHz networks
@@ -43,7 +43,7 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Weather looks right: temp, high/low, condition, rain %, wind all plausible for where you are
 
 ### Normal boot (ignore the window)
-- [ ] Power-cycle, don't touch setup: after the ~30 s window (plus up to ~15 s to connect) it joins the saved Wi-Fi on its own
+- [ ] Power-cycle, don't touch setup: after the ~60 s power-on window (plus up to ~15 s to connect) it joins the saved Wi-Fi on its own
 - [ ] No IP address is shown; no settings page exists if you browse to the clock's IP
 - [ ] Time is correct for your time zone, including AM/PM
 
@@ -64,5 +64,5 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Unplug mid-run and plug back in: it recovers on its own through the normal boot flow
 
 ## Notes
-- No settings page in this build. To change Wi-Fi/location later: power-cycle and use the 30-second setup window. Erasing flash is no longer needed for changes.
+- No settings page in this build. To change Wi-Fi/location later: power-cycle and use the setup window (60 seconds on a power-on boot). Erasing flash is no longer needed for changes.
 - If anything fails, note what the screen showed and any serial output and send it back.

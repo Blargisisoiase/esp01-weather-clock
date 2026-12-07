@@ -1,8 +1,13 @@
 # Changelog
 
+## Simple build 0.3.2-simple
+
+- Setup window idle timeout is now 60 seconds on a power-on boot (reset reason "Power on" / "External reset"); automatic software restarts keep 30 seconds. The window still stays open indefinitely while a device is connected to the setup network.
+
+
 ## Simple build 0.3.1-simple
 
-- Setup window idle timeout changed from 20 to 30 seconds (still stays open while a phone is connected to the setup network). No other changes from 0.3.0-simple.
+- Setup window idle timeout changed from 20 to 30 seconds (still stays open while a phone is connected to the setup network). No other changes from 0.3.0-simple. Superseded by 0.3.2 above for power-on boots.
 
 
 ## Simple build 0.3.0-simple
