@@ -4,7 +4,8 @@
   time, weekday, month and day.
   Weather: Open-Meteo (no account or API key). Time: NTP.
   Wi-Fi setup: on every boot the clock first opens a network called
-  "WeatherClock" for a 30-second setup window (the window stays open while a
+  "WeatherClock" for a setup window - 60 seconds on a power-on boot,
+  30 seconds after an automatic restart (the window stays open while a
   phone or laptop is connected to it). Join it, open 192.168.4.1, pick
   your 2.4 GHz network, enter its password, and fill in your
   latitude/longitude on the same page. If nobody uses the window, the clock
@@ -47,7 +48,7 @@ const int NUM_LAYOUTS = HAVE_BADAPPLE ? 5 : 4;   // Detailed, Simple, Clock only
 const int BTN_PIN = 3;                           // GPIO3 = the ESP-01's RX pin; free because Serial is TX-only
 
 // ---------------- Settings ----------------
-const char* FW_VERSION = "0.3.1-simple";           // simple version: no settings web page
+const char* FW_VERSION = "0.3.2-simple";           // simple version: no settings web page
 const char* AP_NAME = "WeatherClock";              // Wi-Fi setup network name
 const unsigned long WEATHER_MS = 15UL * 60 * 1000; // weather refresh interval
 const int NEAR_SUN_MIN = 60;    // minutes around sunrise/sunset that show the sunset icon
@@ -1097,16 +1098,22 @@ void setup() {
   wm.setMenu(menu);
   snprintf(apPass, sizeof apPass, "%08lu", (unsigned long)(RANDOM_REG32 % 100000000UL));
   bool saved = wm.getWiFiIsSaved();
-  // Boot setup window: the setup network opens first, for 30 seconds.
+  // Boot setup window: the setup network opens first. The idle timeout is
+  // 60 seconds on a power-on boot (plugged in / power-cycled / reset
+  // button - the deliberate "I want to change something" case) and
+  // 30 seconds after an automatic software restart (e.g. the 2-hour
+  // weather-failure recovery, where nobody is standing there).
   // Timeout logic (WiFiManager): while a phone or laptop is connected to
   // the setup network, WiFiManager keeps resetting the portal timer, so
-  // the portal stays up indefinitely and the 30 seconds never counts
-  // down. The countdown effectively starts when the device disconnects
-  // from the setup network (on purpose, or because a phone auto-switches
-  // away from a network with no internet); 30 seconds after that, the portal
+  // the portal stays up indefinitely and the timeout never counts down.
+  // The countdown effectively starts when the device disconnects from
+  // the setup network (on purpose, or because a phone auto-switches away
+  // from a network with no internet); when it expires, the portal
   // closes, the setup AP turns off, and setup() falls through to the
   // saved Wi-Fi and normal running.
-  wm.setConfigPortalTimeout(30);
+  String resetReason = ESP.getResetReason();
+  bool powerOnBoot = resetReason == "Power on" || resetReason == "External reset";
+  wm.setConfigPortalTimeout(powerOnBoot ? 60 : 30);
   bool connected = wm.startConfigPortal(AP_NAME, apPass);
   if (setupPortalOpened) applySetupLocation(latParam.getValue(), lonParam.getValue());
   if (!connected && saved) {
