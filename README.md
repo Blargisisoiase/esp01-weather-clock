@@ -43,6 +43,14 @@ flowchart TD
 
 > **Status: running on real hardware.** The author runs this on the actual kit: Wi-Fi connects, time and weather display, and the setup flow works end to end. The simple build is the actively developed one; see [Known limitations](#known-limitations-and-issues) and the [changelog](CHANGELOG.md) for what is and isn't hardware-confirmed yet. Reports from other kits are welcome.
 
+## Quick start
+
+1. **Get the parts** — the kit (ESP-01 + SSD1306 OLED), plus a 3.3 V USB-serial adapter for flashing (see [Hardware](#hardware)).
+2. **(Recommended) back up the stock firmware** — one `esptool` command, see [below](#back-up-the-original-firmware-first-recommended).
+3. **Wire for flashing and upload** — 6 wires, IO0 to GND at power-up, see [Wiring for flashing](#wiring-for-flashing) and [Build and flash](#build-and-flash-arduino-ide). New builders: flash the **simple build** first — it's the actively developed one and there's less to go wrong.
+4. **Power it up and do the 1-minute setup** — join the `WeatherClock-XXXX` network the screen shows, open `192.168.4.1`, enter your Wi-Fi and location (see [First-time Wi-Fi setup](#first-time-wi-fi-setup)).
+5. **Done.** Time and weather appear; weather refreshes itself every 15 minutes. To change Wi-Fi or location later, power-cycle and use the setup window again.
+
 ## Repository layout
 
 ```
@@ -57,6 +65,19 @@ docs/                                             photos and wiring pictures
 
 - **Full** (`firmware/weather_clock/`): everything below, including the settings page on your home network.
 - **Simple** (`firmware/weather_clock_simple/`): the same screens, but **no settings page on your network** and the clock's home-network IP is never shown. Instead, every boot opens a **setup window** first: the screen shows the `WeatherClock` network and `192.168.4.1`. **Window timing:** the idle timeout is **90 seconds on a power-on boot** (plugged in or power-cycled - the deliberate way to change settings) and 30 seconds after an automatic software restart. The join screen shows a progress bar along the bottom for the window: it drains while nobody has connected, disappears entirely while a phone or laptop is connected to the setup network (no countdown then — WiFiManager keeps the window open), and after that device disconnects a short 15-second grace bar runs out, the setup network turns off, and the clock boots normally on the saved Wi-Fi. Note that phones often auto-switch away from a network with no internet, which also starts the countdown; laptops generally stay connected. On the setup page you enter your Wi-Fi **and your latitude/longitude**; both are saved in flash and used after every restart. If nobody uses the window, the clock connects to the saved Wi-Fi and runs as normal — so to change Wi-Fi or location later, just power-cycle and use the window (re-pick the network and re-enter its password along with the new location). A lost connection never erases anything; the clock retries forever. Everything else is fixed in the code at the defaults below (°F, 12-hour, mph wind, Detailed layout, upside-down screen, Cerritos as the fallback location) — change them in `defaultSettings()` and re-flash.
+
+**Simple build, fixed defaults** (from `defaultSettings()` in the sketch):
+
+| Setting | Value |
+|---|---|
+| Location | Whatever setup saved (fallback: Cerritos, CA — 33.8644, -118.0539) |
+| Temperature | °F |
+| Time format | 12-hour |
+| Wind | mph, with direction arrow |
+| Layout | Detailed (an optional button on GPIO3 can cycle layouts until the next restart) |
+| Screen orientation | Upside down (matches the kit's socket) |
+| Brightness | 80% day / 40% night |
+| Settings page | None — setup happens only in the boot window |
 
 ## Features
 
@@ -74,7 +95,7 @@ docs/                                             photos and wiring pictures
 - **Settings page on your own network:** location (with a city search), °F/°C, 12/24-hour clock, wind units, screen rotation, brightness, dimming and a screen-off schedule. Saved in flash, so they survive power loss.
 - **Automatic dimming** from a time you choose until sunrise, plus an optional schedule that turns the OLED off (helps OLED lifetime).
 - **Keeps running without Wi-Fi.** If the network drops, the clock keeps counting the time and showing the last weather, and retries the connection every 30 seconds. After Wi-Fi has been down for about 20 seconds, the screen switches to a simple offline view: "No connection" on top, then the time and the date ("Wed Oct 28, 2026"; just `--:--` if the time was never synced). It returns to your layout when Wi-Fi is back. Clock only and the video layout are not replaced. A small corner mark shows when the weather is stale (solid) or Wi-Fi is down (blinking). The time zone is saved in flash, so the local time stays right even after a restart before the weather has been fetched. It restarts itself only if Wi-Fi is up but weather has failed for 2 hours.
-- **Remembers your Wi-Fi** and reconnects after a power cycle (or after the router comes back). The clock's IP address is shown for 10 seconds at every boot.
+- **Remembers your Wi-Fi** and reconnects after a power cycle (or after the router comes back). The full build shows the clock's IP address for 10 seconds at every boot; the simple build never shows it (it has no settings page to visit).
 - **Optional password** for the settings page.
 - **Version number** shown at the bottom of the settings page, for bug reports.
 
@@ -131,12 +152,12 @@ Replace `COM4` with your port (`/dev/ttyUSB0` on Linux). Keep `original.bin` som
 
 ## Build and flash (Arduino IDE)
 
-1. Install the **ESP8266 board package** (Boards Manager → "esp8266 by ESP8266 Community").
+1. Install the **ESP8266 board package**: in File → Preferences, add `https://arduino.esp8266.com/stable/package_esp8266com_index.json` under "Additional boards manager URLs", then Boards Manager → install "esp8266 by ESP8266 Community". (Skipping this is the #1 beginner error — the sketch then fails with `ESP8266WiFi.h: No such file or directory`.)
 2. Install these libraries (Library Manager):
    - **WiFiManager** by tzapu
    - **U8g2** by olikraus
    - **ArduinoJson** version **7.x**
-3. Open the `firmware/weather_clock` folder's `weather_clock.ino` and choose:
+3. Open the `.ino` from the build you want — `firmware/weather_clock_simple/` (recommended) or `firmware/weather_clock/` — and choose:
    - Board: **Generic ESP8266 Module**
    - Flash Size: **1MB (FS:none OTA:~502KB)**
    - Upload Speed: **115200**
@@ -152,9 +173,9 @@ Size: an earlier build of this firmware reported about 491 KB of code in flash (
 2. On your phone or laptop, join the **WeatherClock-XXXX** network shown on the screen, with that password. If the phone says "no internet", stay connected and turn mobile data off.
 3. Open `http://192.168.4.1`, choose your **2.4 GHz** network, enter its password and save.
    - **Simple build:** the same page also has **Latitude** and **Longitude** fields — fill those in before saving (decimal degrees, e.g. `33.8644` and `-118.0539`; long-press a spot in Google Maps to get them). The location is saved with the Wi-Fi.
-4. The clock reconnects and starts showing the time and weather. The full build also shows its IP address for 10 seconds (that's the settings page address); the simple build skips that because it has no settings page. The setup network only reappears if the saved Wi-Fi can't be reached or you press **Forget Wi-Fi** (full build).
+4. The clock reconnects and starts showing the time and weather. The full build also shows its IP address for 10 seconds (that's the settings page address); the simple build skips that because it has no settings page. On the full build the setup network only reappears if the saved Wi-Fi can't be reached or you press **Forget Wi-Fi**; on the simple build the setup window opens on **every** boot, so changing Wi-Fi or location later is just: power-cycle, join, edit, save.
 
-The setup window closes after 5 minutes (full build). Power-cycle to open it again. **Simple build:** the window opens on every boot (90 seconds on a power-on boot) instead — see "Two builds" above. If a saved network can't be reached at power-up, the setup network is offered for 2 minutes and then the clock runs on its own and keeps retrying the saved network in the background.
+The setup window closes after 5 minutes (full build). Power-cycle to open it again. **Simple build:** the window opens on every boot instead (90 seconds on a power-on boot, with the progress-bar behavior described in "Two builds" above). If the simple build's saved network can't be reached after the window, the clock runs on its own and keeps retrying the saved network in the background every 30 seconds.
 
 ## Optional: Bad Apple screen
 
@@ -194,7 +215,7 @@ The page answers a few seconds after the clock joins Wi-Fi. It may be slow for a
 
 ## Security notes
 
-- **Simple build:** after setup there is no web server on the clock at all. The only web page it ever serves is the first-time setup page, on its own temporary `WeatherClock` network, protected by the random per-boot password shown on the screen, and only while that network is up (5 minutes at first boot, 2 minutes if a saved network is unreachable).
+- **Simple build:** after setup there is no web server on the clock at all. The only web page it ever serves is the setup page, on its own temporary `WeatherClock-XXXX` network, protected by the random per-boot password shown on the screen, and only during the boot setup window (90 seconds on a power-on boot if nobody connects; no time limit while a device is connected; 15-second grace after it disconnects).
 - The settings page (full build) runs on your local network only. It is not reachable from the internet unless you forward a port (don't).
 - It uses plain HTTP, so the optional password and settings travel **unencrypted** over your Wi-Fi. Keep untrusted devices on a separate guest network.
 - Without a password, anyone on your Wi-Fi can change the clock's settings.
@@ -226,6 +247,10 @@ The page answers a few seconds after the clock joins Wi-Fi. It may be slow for a
 | "Access is denied" on the COM port | Close the Serial Monitor and other programs using it; replug the adapter |
 | Screen is upside down | Change **Screen** on the settings page |
 | Blank screen | Check OLED wiring; the firmware prints the detected pins on the serial monitor at 115200 |
+| Compile error: `ESP8266WiFi.h: No such file or directory` | The ESP8266 board package isn't installed, or the wrong board is selected. Install "esp8266 by ESP8266 Community" (see Build and flash, step 1) and select **Generic ESP8266 Module** |
+| Laptop says "can't connect" to the WeatherClock network | Forget any old saved `WeatherClock` network on the laptop (from before the per-boot names) so it stops reusing a stale password; then join the `WeatherClock-XXXX` name on the screen and type the password shown |
+| Laptop/phone keeps leaving the setup network mid-edit | It is auto-switching back to a network with internet. Turn off "connect automatically" for your home network during setup, or use a computer/phone that stays put; while you are connected there is no countdown, and after a disconnect you still have a 15-second grace to rejoin |
+| Browser error right after clicking Save on the setup page | Usually harmless: saving makes the clock tear down the setup network, so the browser loses the page mid-load. Watch the clock — if it goes on to show the time and weather with your new settings, the save worked |
 | Setup page "site blocked" | Use `http://` (not https); disconnect mobile data; make sure you joined the `WeatherClock` network; turn off VPN/private DNS |
 | Settings page won't load | Same Wi-Fi/subnet as the clock; `http` not `https`; wait until the time shows; try `ping <clock IP>` |
 | Wrong time or time zone | Set the correct latitude/longitude; the zone comes from the location |
@@ -239,6 +264,7 @@ The page answers a few seconds after the clock joins Wi-Fi. It may be slow for a
 - Local time is NTP time plus the UTC offset Open-Meteo returns for your location, so daylight saving is handled by the server.
 - Day/night is decided from today's sunrise and sunset, not a fixed schedule.
 - Settings are stored in EEPROM-emulated flash with a version marker; if the layout changes, defaults are restored.
+- The simple build stores only two things: the setup location and the learned UTC offset, in a small checksummed EEPROM struct. Everything else is a constant in the code, and the Wi-Fi credentials are kept by the ESP8266 SDK itself (saved by WiFiManager).
 - The screen is drawn with U8g2 using hand-made 32×32 (and 48×48) weather bitmaps and a few built-in fonts. `tools/sprites` regenerates them.
 
 ## Credits and licenses
@@ -252,4 +278,4 @@ The code in this repository is released under the **MIT License** (see `LICENSE`
 
 ## Contributing
 
-Issues and pull requests are welcome, especially: photos of other compatible kits and their wiring, new or cleaner icons, a smaller build, translated labels, and confirmation reports from other hardware revisions (use the "different kit" issue template). Please include the firmware version from the bottom of the settings page.
+Issues and pull requests are welcome, especially: photos of other compatible kits and their wiring, new or cleaner icons, a smaller build, translated labels, and confirmation reports from other hardware revisions (use the "different kit" issue template). Please include the firmware version (bottom of the settings page on the full build; `FW_VERSION` at the top of the sketch on the simple build). If you are testing the simple build on hardware, `firmware/weather_clock_simple/TESTING.md` is the checklist the author uses — reports against it are gold.
