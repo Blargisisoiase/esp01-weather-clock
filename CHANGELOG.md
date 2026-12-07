@@ -1,5 +1,10 @@
 # Changelog
 
+## Simple build 0.3.6-simple
+
+- Join screen timing is now a bottom progress bar instead of status text, with the state model the project settled on: the bar drains over the full window while nobody has connected; connecting to the setup network stops the countdown and removes the bar (no timeout while connected); disconnecting after that starts a short 15-second grace bar, after which the portal is closed early (via the loop callback) and the clock boots normally — instead of the remaining time restarting at the full window length.
+
+
 ## Simple build 0.3.5-simple
 
 - Power-on setup window raised 60 s -> 90 s.

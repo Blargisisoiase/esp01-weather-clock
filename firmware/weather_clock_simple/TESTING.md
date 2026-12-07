@@ -1,4 +1,4 @@
-# Simple build — test package (v0.3.5-simple)
+# Simple build — test package (v0.3.6-simple)
 
 ## Wiring: ESP-01 to USB-serial adapter (for flashing)
 
@@ -33,8 +33,8 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Joining the WeatherClock-XXXX network with the wrong password fails; the shown password works. Your laptop should ask for the password fresh each boot (new network name) instead of silently reusing last boot's
 - [ ] The password is different on the next boot
 - [ ] While your phone or laptop is connected to the WeatherClock network, the window stays open past the timeout
-- [ ] Power-on boot (plug in / power-cycle), nobody connected: the join screen counts down from ~90 ("Join: 90s left") and the window closes at 0
-- [ ] While your laptop/phone is connected to the setup network, the join screen says "Join: connected" and no countdown runs; disconnect and the countdown starts from ~90
+- [ ] Power-on boot (plug in / power-cycle), nobody connected: the bar along the bottom of the join screen drains over ~90 seconds and the window closes when it empties
+- [ ] While your laptop/phone is connected to the setup network, the bar is gone and no countdown runs; disconnect and a short bar drains over ~15 seconds, then the window closes and the clock boots
 
 ### First-time setup
 - [ ] At http://192.168.4.1 the page lists nearby 2.4 GHz networks
