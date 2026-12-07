@@ -48,7 +48,7 @@ const int NUM_LAYOUTS = HAVE_BADAPPLE ? 5 : 4;   // Detailed, Simple, Clock only
 const int BTN_PIN = 3;                           // GPIO3 = the ESP-01's RX pin; free because Serial is TX-only
 
 // ---------------- Settings ----------------
-const char* FW_VERSION = "0.3.2-simple";           // simple version: no settings web page
+const char* FW_VERSION = "0.3.3-simple";           // simple version: no settings web page
 const char* AP_NAME = "WeatherClock";              // Wi-Fi setup network name
 const unsigned long WEATHER_MS = 15UL * 60 * 1000; // weather refresh interval
 const int NEAR_SUN_MIN = 60;    // minutes around sunrise/sunset that show the sunset icon
@@ -1071,6 +1071,33 @@ void pollButton(unsigned long ms) {
   }
 }
 
+// Connect to the saved network, with retries. A single WiFi.begin() right
+// after the setup AP shuts down is unreliable on the ESP8266 (the radio is
+// still switching from AP back to station mode, and the router's channel
+// may differ from the AP's), which showed up as "connects about half the
+// time". Disconnecting and retrying settles it: in practice attempt 1 or 2
+// lands. Status codes printed for diagnosis: 1 = no SSID found,
+// 4 = connect failed (wrong password / rejected), 6 = disconnected,
+// 7 = idle, 3 = connected.
+bool connectSavedWiFi() {
+  for (int attempt = 1; attempt <= 3; attempt++) {
+    WiFi.mode(WIFI_STA);
+    WiFi.disconnect();
+    delay(200);
+    Serial.printf("Saved Wi-Fi connect attempt %d\n", attempt);
+    WiFi.begin();
+    unsigned long t0 = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) delay(250);
+    if (WiFi.status() == WL_CONNECTED) {
+      Serial.printf("Saved Wi-Fi connected, IP %s\n", WiFi.localIP().toString().c_str());
+      return true;
+    }
+    Serial.printf("Attempt %d failed, Wi-Fi status %d\n", attempt, (int)WiFi.status());
+    delay(1000);
+  }
+  return false;
+}
+
 // ---------------- Setup / loop ----------------
 void setup() {
   Serial.begin(115200, SERIAL_8N1, SERIAL_TX_ONLY);   // TX only, so GPIO3 (RX) is free for the button
@@ -1094,6 +1121,7 @@ void setup() {
   wm.addParameter(&latParam);
   wm.addParameter(&lonParam);
   wm.setConnectTimeout(20);
+  wm.setCleanConnect(true);   // disconnect cleanly before each connect attempt; helps after AP mode
   std::vector<const char*> menu = {"wifi", "exit"};   // hides the Update (firmware upload) button
   wm.setMenu(menu);
   snprintf(apPass, sizeof apPass, "%08lu", (unsigned long)(RANDOM_REG32 % 100000000UL));
@@ -1118,11 +1146,7 @@ void setup() {
   if (setupPortalOpened) applySetupLocation(latParam.getValue(), lonParam.getValue());
   if (!connected && saved) {
     // Window ignored: connect to the saved network directly (no second portal)
-    WiFi.mode(WIFI_STA);
-    WiFi.begin();
-    unsigned long t0 = millis();
-    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 15000) delay(100);
-    connected = WiFi.status() == WL_CONNECTED;
+    connected = connectSavedWiFi();
   }
   if (!connected && !saved) ESP.restart();               // first boot and nobody set it up: reopen the window
 

@@ -1,4 +1,4 @@
-# Simple build — test package (v0.3.2-simple)
+# Simple build — test package (v0.3.3-simple)
 
 ## Wiring: ESP-01 to USB-serial adapter (for flashing)
 
@@ -43,7 +43,7 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Weather looks right: temp, high/low, condition, rain %, wind all plausible for where you are
 
 ### Normal boot (ignore the window)
-- [ ] Power-cycle, don't touch setup: after the ~60 s power-on window (plus up to ~15 s to connect) it joins the saved Wi-Fi on its own
+- [ ] Power-cycle, don't touch setup: after the ~60 s power-on window (connecting to the saved Wi-Fi retries up to 3 times, ~20 s each, so allow up to about a minute on a bad day) it joins the saved Wi-Fi on its own
 - [ ] No IP address is shown; no settings page exists if you browse to the clock's IP
 - [ ] Time is correct for your time zone, including AM/PM
 
@@ -65,4 +65,4 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 
 ## Notes
 - No settings page in this build. To change Wi-Fi/location later: power-cycle and use the setup window (60 seconds on a power-on boot). Erasing flash is no longer needed for changes.
-- If anything fails, note what the screen showed and any serial output and send it back.
+- If connecting to the saved Wi-Fi fails, check the Serial Monitor (115200) for "Saved Wi-Fi connect attempt" lines and the "Wi-Fi status N" code after a failed attempt (1 = router not found, 4 = connect failed / wrong password, 6 = disconnected) and send those back.

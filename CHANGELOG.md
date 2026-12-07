@@ -1,5 +1,10 @@
 # Changelog
 
+## Simple build 0.3.3-simple
+
+- Fixed intermittent "won't connect" after the setup window: the saved-network connect after the portal closes is now a retrying helper (disconnect, settle, up to 3 attempts x 20 s, with the Wi-Fi status code printed to serial) instead of a single WiFi.begin() with a 15 s wait, which raced the AP-to-station switch. WiFiManager clean-connect is also enabled for the portal's own connect attempt.
+
+
 ## Simple build 0.3.2-simple
 
 - Setup window idle timeout is now 60 seconds on a power-on boot (reset reason "Power on" / "External reset"); automatic software restarts keep 30 seconds. The window still stays open indefinitely while a device is connected to the setup network.
