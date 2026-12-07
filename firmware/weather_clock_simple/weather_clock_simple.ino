@@ -5,7 +5,7 @@
   Weather: Open-Meteo (no account or API key). Time: NTP.
   Wi-Fi setup: on every boot the clock first opens a network called
   "WeatherClock" for a 30-second setup window (the window stays open while a
-  phone is connected to it). Join it from a phone, open 192.168.4.1, pick
+  phone or laptop is connected to it). Join it, open 192.168.4.1, pick
   your 2.4 GHz network, enter its password, and fill in your
   latitude/longitude on the same page. If nobody uses the window, the clock
   connects to the saved Wi-Fi and runs as normal. Power-cycle to change
@@ -1098,12 +1098,12 @@ void setup() {
   snprintf(apPass, sizeof apPass, "%08lu", (unsigned long)(RANDOM_REG32 % 100000000UL));
   bool saved = wm.getWiFiIsSaved();
   // Boot setup window: the setup network opens first, for 30 seconds.
-  // Timeout logic (WiFiManager): while a phone is connected to the setup
-  // network, WiFiManager keeps resetting the portal timer, so the portal
-  // stays up indefinitely and the 30 seconds never counts down. The
-  // countdown effectively starts when the phone disconnects from the
-  // setup network (on purpose, or because the phone auto-switches away
-  // from a network with no internet); 30 seconds after that, the portal
+  // Timeout logic (WiFiManager): while a phone or laptop is connected to
+  // the setup network, WiFiManager keeps resetting the portal timer, so
+  // the portal stays up indefinitely and the 30 seconds never counts
+  // down. The countdown effectively starts when the device disconnects
+  // from the setup network (on purpose, or because a phone auto-switches
+  // away from a network with no internet); 30 seconds after that, the portal
   // closes, the setup AP turns off, and setup() falls through to the
   // saved Wi-Fi and normal running.
   wm.setConfigPortalTimeout(30);

@@ -32,7 +32,7 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Screen shows "Join: WeatherClock", a Pass: number, and "Open 192.168.4.1"
 - [ ] Joining with the wrong password fails; the shown password works
 - [ ] The password is different on the next boot
-- [ ] While your phone is connected to the WeatherClock network, the window stays open past 30 seconds
+- [ ] While your phone or laptop is connected to the WeatherClock network, the window stays open past 30 seconds
 - [ ] With nobody connected, the window closes after ~30 seconds
 
 ### First-time setup
