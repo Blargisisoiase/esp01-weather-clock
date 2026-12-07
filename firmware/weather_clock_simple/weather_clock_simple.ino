@@ -1098,8 +1098,14 @@ void setup() {
   snprintf(apPass, sizeof apPass, "%08lu", (unsigned long)(RANDOM_REG32 % 100000000UL));
   bool saved = wm.getWiFiIsSaved();
   // Boot setup window: the setup network opens first, for 30 seconds.
-  // WiFiManager keeps the portal up while a phone is connected to the
-  // setup network, so the 30 seconds only runs out when nobody is using it.
+  // Timeout logic (WiFiManager): while a phone is connected to the setup
+  // network, WiFiManager keeps resetting the portal timer, so the portal
+  // stays up indefinitely and the 30 seconds never counts down. The
+  // countdown effectively starts when the phone disconnects from the
+  // setup network (on purpose, or because the phone auto-switches away
+  // from a network with no internet); 30 seconds after that, the portal
+  // closes, the setup AP turns off, and setup() falls through to the
+  // saved Wi-Fi and normal running.
   wm.setConfigPortalTimeout(30);
   bool connected = wm.startConfigPortal(AP_NAME, apPass);
   if (setupPortalOpened) applySetupLocation(latParam.getValue(), lonParam.getValue());
