@@ -1,4 +1,4 @@
-# Simple build — test package (v0.3.4-simple)
+# Simple build — test package (v0.3.5-simple)
 
 ## Wiring: ESP-01 to USB-serial adapter (for flashing)
 
@@ -33,7 +33,8 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Joining the WeatherClock-XXXX network with the wrong password fails; the shown password works. Your laptop should ask for the password fresh each boot (new network name) instead of silently reusing last boot's
 - [ ] The password is different on the next boot
 - [ ] While your phone or laptop is connected to the WeatherClock network, the window stays open past the timeout
-- [ ] Power-on boot (plug in / power-cycle), nobody connected: the window closes after ~60 seconds
+- [ ] Power-on boot (plug in / power-cycle), nobody connected: the join screen counts down from ~90 ("Join: 90s left") and the window closes at 0
+- [ ] While your laptop/phone is connected to the setup network, the join screen says "Join: connected" and no countdown runs; disconnect and the countdown starts from ~90
 
 ### First-time setup
 - [ ] At http://192.168.4.1 the page lists nearby 2.4 GHz networks
@@ -43,7 +44,7 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Weather looks right: temp, high/low, condition, rain %, wind all plausible for where you are
 
 ### Normal boot (ignore the window)
-- [ ] Power-cycle, don't touch setup: after the ~60 s power-on window (connecting to the saved Wi-Fi retries up to 3 times, ~20 s each, so allow up to about a minute on a bad day) it joins the saved Wi-Fi on its own
+- [ ] Power-cycle, don't touch setup: after the ~90 s power-on window (connecting to the saved Wi-Fi retries up to 3 times, ~20 s each, so allow up to about a minute on a bad day) it joins the saved Wi-Fi on its own
 - [ ] No IP address is shown; no settings page exists if you browse to the clock's IP
 - [ ] Time is correct for your time zone, including AM/PM
 
@@ -64,5 +65,5 @@ Adapter must be set to **3.3 V logic** (TTL / 3.3 V switches on a CH341T). **Nev
 - [ ] Unplug mid-run and plug back in: it recovers on its own through the normal boot flow
 
 ## Notes
-- No settings page in this build. To change Wi-Fi/location later: power-cycle and use the setup window (60 seconds on a power-on boot). Erasing flash is no longer needed for changes.
+- No settings page in this build. To change Wi-Fi/location later: power-cycle and use the setup window (90 seconds on a power-on boot). Erasing flash is no longer needed for changes.
 - If connecting to the saved Wi-Fi fails, check the Serial Monitor (115200) for "Saved Wi-Fi connect attempt" lines and the "Wi-Fi status N" code after a failed attempt (1 = router not found, 4 = connect failed / wrong password, 6 = disconnected) and send those back.

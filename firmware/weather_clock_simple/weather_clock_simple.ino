@@ -4,7 +4,7 @@
   time, weekday, month and day.
   Weather: Open-Meteo (no account or API key). Time: NTP.
   Wi-Fi setup: on every boot the clock first opens a network called
-  "WeatherClock" for a setup window - 60 seconds on a power-on boot,
+  "WeatherClock" for a setup window - 90 seconds on a power-on boot,
   30 seconds after an automatic restart (the window stays open while a
   phone or laptop is connected to it). Join it, open 192.168.4.1, pick
   your 2.4 GHz network, enter its password, and fill in your
@@ -48,7 +48,7 @@ const int NUM_LAYOUTS = HAVE_BADAPPLE ? 5 : 4;   // Detailed, Simple, Clock only
 const int BTN_PIN = 3;                           // GPIO3 = the ESP-01's RX pin; free because Serial is TX-only
 
 // ---------------- Settings ----------------
-const char* FW_VERSION = "0.3.4-simple";           // simple version: no settings web page
+const char* FW_VERSION = "0.3.5-simple";           // simple version: no settings web page
 const char* AP_NAME = "WeatherClock";              // Wi-Fi setup network name
 const unsigned long WEATHER_MS = 15UL * 60 * 1000; // weather refresh interval
 const int NEAR_SUN_MIN = 60;    // minutes around sunrise/sunset that show the sunset icon
@@ -161,6 +161,8 @@ bool haveOk = false;
 char apPass[9] = "";               // random password for the setup network, new every boot
 bool setupPortalOpened = false;    // the first-time setup page was shown during this boot
 char apName[20] = "";              // setup network name for this boot, e.g. "WeatherClock-4821" (unique per boot, see setup())
+int portalTimeoutSec = 90;         // setup window idle timeout for this boot (set in setup())
+unsigned long portalLastClientMs = 0; // last time a client was seen on the setup network (countdown base)
 const unsigned long STALE_MS   = 45UL * 60 * 1000;      // weather older than this = mark
 const unsigned long NOFETCH_MS = 2UL * 60 * 60 * 1000;  // no good weather for this long = restart
 
@@ -1029,19 +1031,40 @@ void showMessage(const char* l1, const char* l2, const char* l3) {
   d->sendBuffer();
 }
 
-void configModeCallback(WiFiManager* wm) {
-  setupPortalOpened = true;
-  // Four lines (showMessage only fits three): the unique network name
-  // needs its own line to fit the 128 px width.
-  char l3[32];
+// Join screen, redrawn about once a second while the portal is up (via
+// the WiFiManager loop callback below). Line 1 is the live status: while a
+// phone/laptop is connected to the setup network it says "connected" and
+// there is NO countdown (WiFiManager keeps the portal open); once the
+// client disconnects it shows the seconds left before the window closes
+// and the clock boots normally. Four lines (showMessage only fits three):
+// the unique network name needs its own line to fit the 128 px width.
+void drawJoinScreen() {
+  bool client = WiFi.softAPgetStationNum() > 0;
+  if (client) portalLastClientMs = millis();
+  long remain = (long)portalTimeoutSec - (long)((millis() - portalLastClientMs) / 1000UL);
+  if (remain < 0) remain = 0;
+  char l1[24], l3[32];
+  if (client) snprintf(l1, sizeof l1, "Join: connected");
+  else snprintf(l1, sizeof l1, "Join: %lds left", remain);
   snprintf(l3, sizeof l3, "Pass: %s", apPass);
   d->clearBuffer();
   d->setFont(u8g2_font_6x12_tr);
-  d->drawStr(0, 12, "Join:");
+  d->drawStr(0, 12, l1);
   d->drawStr(0, 26, apName);
   d->drawStr(0, 40, l3);
   d->drawStr(0, 54, "Open 192.168.4.1");
   d->sendBuffer();
+}
+
+void configModeCallback(WiFiManager* wm) {
+  setupPortalOpened = true;
+  portalLastClientMs = millis();
+  drawJoinScreen();
+}
+
+void portalLoopCallback() {
+  static unsigned long lastDraw = 0;
+  if (millis() - lastDraw >= 1000) { lastDraw = millis(); drawJoinScreen(); }
 }
 
 // ---------------- OLED pin detection ----------------
@@ -1120,6 +1143,7 @@ void setup() {
 
   WiFiManager wm;
   wm.setAPCallback(configModeCallback);
+  wm.setConfigPortalLoopCallback(portalLoopCallback);   // redraws the join screen / countdown ~1x/sec
   // Location fields on the same first-time setup page as the Wi-Fi choice.
   // They start from the saved location (or the Cerritos defaults above).
   char latText[16], lonText[16];
@@ -1148,7 +1172,7 @@ void setup() {
   WiFi.setAutoReconnect(false);
   WiFi.disconnect();
   // Boot setup window: the setup network opens first. The idle timeout is
-  // 60 seconds on a power-on boot (plugged in / power-cycled / reset
+  // 90 seconds on a power-on boot (plugged in / power-cycled / reset
   // button - the deliberate "I want to change something" case) and
   // 30 seconds after an automatic software restart (e.g. the 2-hour
   // weather-failure recovery, where nobody is standing there).
@@ -1162,7 +1186,8 @@ void setup() {
   // saved Wi-Fi and normal running.
   String resetReason = ESP.getResetReason();
   bool powerOnBoot = resetReason == "Power on" || resetReason == "External reset";
-  wm.setConfigPortalTimeout(powerOnBoot ? 60 : 30);
+  portalTimeoutSec = powerOnBoot ? 90 : 30;
+  wm.setConfigPortalTimeout(portalTimeoutSec);
   bool connected = wm.startConfigPortal(apName, apPass);
   if (setupPortalOpened) applySetupLocation(latParam.getValue(), lonParam.getValue());
   if (!connected && saved) {

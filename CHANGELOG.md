@@ -1,5 +1,11 @@
 # Changelog
 
+## Simple build 0.3.5-simple
+
+- Power-on setup window raised 60 s -> 90 s.
+- The join screen now shows live status on its top line, redrawn about once a second via WiFiManager's portal loop callback: "Join: connected" while a phone/laptop is on the setup network (no countdown running), switching to "Join: Ns left" counting down once the client disconnects, so you can see exactly how much time is left before the window closes.
+
+
 ## Simple build 0.3.4-simple
 
 - Fixed laptops intermittently failing to join the setup network ("can't connect to this network"): the setup network name is now unique every boot (WeatherClock-XXXX), so clients no longer reuse the previous boot's saved password for the same SSID while the password itself rotates. Also disabled the SDK's background auto-reconnect during the setup window so the radio is not channel-hopping while the AP is up. The join screen now shows the full name on its own line.
