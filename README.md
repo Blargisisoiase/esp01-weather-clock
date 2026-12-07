@@ -1,12 +1,47 @@
-# ESP-01 Weather Clock (Open-Meteo, no API key)
+# ESP-01 Weather Clock
 
-Replacement firmware for the cheap "mini weather clock" kits built around an **ESP-01 (ESP8266, 1 MB flash)** and a **0.96" 128×64 SSD1306 I²C OLED**.
+**Replacement firmware for the cheap ESP-01 "mini weather clock" kits — free weather from Open-Meteo, no account, no API key, no phone verification.**
 
-The stock firmware for these kits needs an account and API key with a Chinese weather service (QWeather), and its phone verification often never completes. This firmware uses [Open-Meteo](https://open-meteo.com/) instead: **no account, no key, no phone number.** Wi-Fi is set up from your phone, and everything else is changed from a small settings page served by the clock.
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Platform: ESP8266](https://img.shields.io/badge/platform-ESP8266%20%2F%20ESP--01-blue)
+![Simple build](https://img.shields.io/badge/simple%20build-v0.3.6-orange)
+![Full build](https://img.shields.io/badge/full%20build-v0.1.0-orange)
 
-<!-- Add photos here: the finished clock, the OLED up close, the base board, the wiring -->
+The stock firmware for these kits is locked to a weather service that wants an account, an API key, and a phone verification that often never arrives. This firmware throws that out: weather comes from [Open-Meteo](https://open-meteo.com/) (free, keyless), time from NTP, and Wi-Fi setup happens from your phone or laptop in about a minute.
 
-> **Status: early, but running on real hardware.** Tested by the author on the actual kit: the clock connected to Wi-Fi and displayed the time and weather, and the settings page loaded in a browser via the clock's IP address. Not every feature has been confirmed on hardware yet (see [Known limitations](#known-limitations-and-issues) and the [changelog](CHANGELOG.md)). Reports from other kits are welcome.
+<!-- TODO(author): add real photos here — the finished clock on a desk, the OLED up close, the wiring at the back. They sell the project better than any render. -->
+
+## What it looks like
+
+Simulated renders of the display layouts (128×64 SSD1306):
+
+| Detailed | Simple |
+|---|---|
+| ![Detailed layout](docs/images/layout-detailed.png) | ![Simple layout](docs/images/layout-simple.png) |
+
+| Clock only | Weather only |
+|---|---|
+| ![Clock layout](docs/images/layout-clock.png) | ![Weather layout](docs/images/layout-weather.png) |
+
+First-time setup (simple build) — the clock makes its own Wi-Fi network, shows a per-boot password, and counts down with the bar at the bottom:
+
+![Setup screen](docs/images/setup-screen.png)
+
+## How the simple build boots
+
+```mermaid
+flowchart TD
+    A[Power on] --> B["Setup window opens<br/>WeatherClock-XXXX + progress bar"]
+    B -->|nobody connects, bar empties| D[Connect to saved Wi-Fi]
+    B -->|phone / laptop connects| E["Countdown stops, bar gone<br/>enter Wi-Fi + location on the page"]
+    E -->|Save| D
+    E -->|disconnect| F[15-second grace bar]
+    F --> D
+    D --> G["NTP time + Open-Meteo weather"]
+    G --> H["Clock running<br/>weather refreshes every 15 min"]
+```
+
+> **Status: running on real hardware.** The author runs this on the actual kit: Wi-Fi connects, time and weather display, and the setup flow works end to end. The simple build is the actively developed one; see [Known limitations](#known-limitations-and-issues) and the [changelog](CHANGELOG.md) for what is and isn't hardware-confirmed yet. Reports from other kits are welcome.
 
 ## Repository layout
 
@@ -54,6 +89,8 @@ docs/                                             photos and wiring pictures
 The firmware detects which of GPIO0/GPIO2 is SDA and which is SCL automatically, so it should work with either wiring.
 
 > **Do not connect 5 V to the ESP-01.** It is a 3.3 V part.
+
+![Wiring diagram](docs/images/wiring.svg)
 
 ## Wiring for flashing
 

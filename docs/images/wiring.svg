@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="monospace" font-size="13">
+  <rect width="760" height="430" fill="#0d1117"/>
+  <text x="380" y="26" fill="#e6edf3" font-size="16" text-anchor="middle">ESP-01 Weather Clock — wiring</text>
+
+  <!-- USB adapter -->
+  <rect x="30" y="70" width="180" height="120" rx="8" fill="#161b22" stroke="#58a6ff"/>
+  <text x="120" y="92" fill="#e6edf3" text-anchor="middle">USB-Serial Adapter</text>
+  <text x="120" y="110" fill="#8b949e" text-anchor="middle">(CH341T, 3.3 V TTL)</text>
+  <text x="44" y="136" fill="#e6edf3">3.3V</text>
+  <text x="44" y="156" fill="#e6edf3">GND</text>
+  <text x="44" y="176" fill="#e6edf3">TX</text>
+  <text x="150" y="176" fill="#e6edf3">RX</text>
+
+  <!-- ESP-01 -->
+  <rect x="300" y="60" width="170" height="170" rx="8" fill="#161b22" stroke="#3fb950"/>
+  <text x="385" y="84" fill="#e6edf3" text-anchor="middle">ESP-01 (ESP8266)</text>
+  <text x="314" y="112" fill="#e6edf3">3V3</text>
+  <text x="314" y="132" fill="#e6edf3">EN</text>
+  <text x="314" y="152" fill="#e6edf3">GND</text>
+  <text x="314" y="172" fill="#e6edf3">TX (GPIO1)</text>
+  <text x="314" y="192" fill="#e6edf3">RX (GPIO3)</text>
+  <text x="396" y="112" fill="#e6edf3">GPIO0</text>
+  <text x="396" y="132" fill="#e6edf3">GPIO2</text>
+  <text x="396" y="152" fill="#e6edf3">IO0</text>
+
+  <!-- OLED -->
+  <rect x="560" y="70" width="170" height="110" rx="8" fill="#161b22" stroke="#d29922"/>
+  <text x="645" y="92" fill="#e6edf3" text-anchor="middle">SSD1306 OLED</text>
+  <text x="645" y="110" fill="#8b949e" text-anchor="middle">0.96" 128x64 I2C</text>
+  <text x="574" y="136" fill="#e6edf3">VCC</text>
+  <text x="574" y="156" fill="#e6edf3">GND</text>
+  <text x="660" y="136" fill="#e6edf3">SDA</text>
+  <text x="660" y="156" fill="#e6edf3">SCL</text>
+
+  <!-- power/ground rails -->
+  <line x1="84" y1="130" x2="300" y2="106" stroke="#f85149" stroke-width="2"/>
+  <line x1="84" y1="130" x2="300" y2="126" stroke="#f85149" stroke-width="2"/>
+  <line x1="560" y1="130" x2="470" y2="106" stroke="#f85149" stroke-width="2"/>
+  <line x1="84" y1="150" x2="300" y2="146" stroke="#8b949e" stroke-width="2"/>
+  <line x1="560" y1="150" x2="470" y2="146" stroke="#8b949e" stroke-width="2"/>
+
+  <!-- serial crossed -->
+  <line x1="84" y1="170" x2="300" y2="186" stroke="#58a6ff" stroke-width="2"/>
+  <line x1="176" y1="170" x2="300" y2="166" stroke="#58a6ff" stroke-width="2"/>
+  <text x="240" y="196" fill="#8b949e" text-anchor="middle">TX/RX crossed</text>
+
+  <!-- I2C -->
+  <line x1="470" y1="106" x2="560" y2="130" stroke="#3fb950" stroke-width="2"/>
+  <text x="515" y="102" fill="#8b949e" text-anchor="middle">SDA</text>
+  <line x1="470" y1="126" x2="560" y2="150" stroke="#3fb950" stroke-width="2"/>
+  <text x="515" y="146" fill="#8b949e" text-anchor="middle">SCL</text>
+
+  <!-- notes -->
+  <text x="30" y="250" fill="#e6edf3">Notes</text>
+  <text x="30" y="274" fill="#8b949e">• 3.3 V ONLY — never connect 5 V to the ESP-01.</text>
+  <text x="30" y="296" fill="#8b949e">• EN ties to 3.3 V. IO0 to GND only while flashing, then remove and power-cycle.</text>
+  <text x="30" y="318" fill="#8b949e">• The firmware auto-detects the OLED pins (GPIO0/GPIO2 in either order).</text>
+  <text x="30" y="340" fill="#8b949e">• Optional layout button: GPIO3 (RX pin) to GND, after flashing (serial is TX-only).</text>
+  <text x="30" y="362" fill="#8b949e">• In normal use the USB adapter is only a 3.3 V power source — any 3.3 V supply works.</text>
+  <text x="30" y="400" fill="#e6edf3">Full pin table: see TESTING.md in the simple build, or the README wiring section.</text>
+</svg>
