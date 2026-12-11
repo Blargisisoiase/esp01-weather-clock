@@ -9,7 +9,9 @@
 
 The stock firmware for these kits is locked to a weather service that wants an account, an API key, and a phone verification that often never arrives. This firmware throws that out: weather comes from [Open-Meteo](https://open-meteo.com/) (free, keyless), time from NTP, and Wi-Fi setup happens from your phone or laptop in about a minute.
 
-<!-- TODO(author): add real photos here — the finished clock on a desk, the OLED up close, the wiring at the back. They sell the project better than any render. -->
+![The finished clock running the Detailed layout](docs/images/clock-running.jpg)
+
+*The author's clock running this firmware (Detailed layout, night icon): 56 °F and clear, high/low, rain chance, wind, time and date on one 128×64 screen.*
 
 ## What it looks like
 
@@ -111,6 +113,10 @@ The firmware detects which of GPIO0/GPIO2 is SDA and which is SCL automatically,
 
 > **Do not connect 5 V to the ESP-01.** It is a 3.3 V part.
 
+![The kit taken apart: OLED board, base board with the ESP-01, acrylic case](docs/images/clock-disassembled.jpg)
+
+*The kit apart: OLED board on top, base board with the ESP-01 underneath, acrylic case pieces around it.*
+
 ![Wiring diagram](docs/images/wiring.svg)
 
 ## Wiring for flashing
@@ -123,6 +129,10 @@ The ESP-01 pins are: `3V3, RX, RST, IO0, EN, IO2, TX, GND`.
 | GND | GND **and** IO0 (this puts the chip in flash mode) |
 | TX | RX |
 | RX | TX |
+
+![Flashing setup: USB-serial adapter and jumper wires](docs/images/flashing-setup.jpg)
+
+*The author's flashing setup: a 3.3 V USB-serial adapter with jumper wires (a mini breadboard makes the split connections — 3.3 V to both 3V3 and EN, GND to both GND and IO0 — easy).*
 
 Notes:
 - TX and RX are **crossed**: adapter TX goes to ESP RX.
