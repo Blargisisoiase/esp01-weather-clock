@@ -95,7 +95,7 @@ On the setup page you enter your Wi-Fi **and your latitude/longitude**; both are
 
 The full build; the simple build has the same screens and weather, minus the settings page (fixed defaults instead).
 
-- **No rotating pages.** Pick one of four screen layouts on the settings page (or switch with an optional push button):
+- **No rotating pages.** Pick one of four screen layouts on the settings page (or switch with an optional push button). Detailed is the default and the one confirmed on hardware (photo at the top); the other three are fully implemented and selectable, but haven't been individually verified on a real display yet:
   - **Detailed:** weather icon, temperature, high/low, condition, rain chance, wind, time, weekday, month and day on one screen.
   - **Simple:** icon, temperature and a one-word condition, a big time, and a short date.
   - **Clock only:** the time with seconds fills the top half; weekday, date, month and year fill the bottom half.
