@@ -4,7 +4,7 @@
   time, weekday, month and day.
   Weather: Open-Meteo (no account or API key). Time: NTP.
   Wi-Fi setup: on every boot the clock first opens a network called
-  "WeatherClock" for a setup window - 90 seconds on a power-on boot,
+  "WeatherClock-XXXX" for a setup window - 90 seconds on a power-on boot,
   30 seconds after an automatic restart (the window stays open while a
   phone or laptop is connected to it). Join it, open 192.168.4.1, pick
   your 2.4 GHz network, enter its password, and fill in your
