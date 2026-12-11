@@ -1,10 +1,13 @@
 /*
   Mini weather clock - ESP-01 (ESP8266, 1MB flash) + 0.96" SSD1306 OLED (I2C)
-  ONE screen: weather icon, temperature, high/low, condition, rain chance,
-  time, weekday, month and day.
+  Four screen layouts (Detailed, Simple, Clock only, Weather only) plus an
+  optional video screen: weather icon, temperature, high/low, condition,
+  rain chance, wind, time and date.
   Weather: Open-Meteo (no account or API key). Time: NTP.
-  Wi-Fi setup: on first boot the clock opens a network called "WeatherClock".
-  Join it from a phone, open 192.168.4.1, pick your 2.4 GHz network.
+  Wi-Fi setup: on first boot the clock opens a network called
+  "WeatherClock-XXXX" (random number and password each boot, shown on the
+  screen). Join it from a phone or laptop, open 192.168.4.1, pick your
+  2.4 GHz network and enter your latitude/longitude on the same page.
   Settings page: once on your Wi-Fi, open the address the clock shows at boot (or
   http://weatherclock.local) from a phone or PC on the same Wi-Fi. Location, units,
   12/24 hour, wind, screen rotation and brightness are saved in flash.
@@ -998,11 +1001,14 @@ void configModeCallback(WiFiManager* wm) {
 // preset is only a starting value, not the location they live with.
 // Invalid or unchanged values keep the existing location.
 void applySetupLocation(const char* latText, const char* lonText) {
-  if (!latText || !lonText) return;
-  char* end;
-  float la = strtof(latText, &end); if (end == latText) return;
-  float lo = strtof(lonText, &end); if (end == lonText) return;
-  if (isnan(la) || isnan(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) return;
+  if (!latText || !lonText || !*latText || !*lonText) return;
+  char* end = nullptr;
+  float la = strtof(latText, &end);
+  if (end == latText || *end != '\0') return;
+  float lo = strtof(lonText, &end);
+  if (end == lonText || *end != '\0') return;
+  if (la != la || lo != lo) return;   // NaN
+  if (la < -90 || la > 90 || lo < -180 || lo > 180) return;
   if (la == cfg.lat && lo == cfg.lon) return;
   cfg.lat = la; cfg.lon = lo;
   cfg.tzKnown = 0; utcOffset = 0;   // relearn the time zone from the new location's weather

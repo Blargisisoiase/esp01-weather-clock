@@ -1,7 +1,8 @@
 /*
   Mini weather clock - ESP-01 (ESP8266, 1MB flash) + 0.96" SSD1306 OLED (I2C)
-  ONE screen: weather icon, temperature, high/low, condition, rain chance,
-  time, weekday, month and day.
+  Four screen layouts (Detailed, Simple, Clock only, Weather only) plus an
+  optional video screen: weather icon, temperature, high/low, condition,
+  rain chance, wind, time and date.
   Weather: Open-Meteo (no account or API key). Time: NTP.
   Wi-Fi setup: on every boot the clock first opens a network called
   "WeatherClock-XXXX" for a setup window - 90 seconds on a power-on boot,
