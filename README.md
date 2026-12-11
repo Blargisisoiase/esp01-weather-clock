@@ -31,9 +31,9 @@ First-time setup (simple build) — the clock makes its own Wi-Fi network, shows
 
 ![Setup screen](docs/images/setup-screen.png)
 
-> **Status: running on real hardware.** Tested on one kit: Wi-Fi connects, time and weather display, the setup flow works end to end. Reports from other kits are welcome. See [Known limitations](#known-limitations-and-issues) and the [changelog](CHANGELOG.md) for details.
+> **Status: running on real hardware.** Tested on one kit: Wi-Fi connects, time and weather display, the setup flow works end to end. Reports from other kits are welcome. Built with AI assistance and tested on real hardware. See [Known limitations](#known-limitations-and-issues) and the [changelog](CHANGELOG.md) for details.
 >
-> **Limitations, up front:** 2.4 GHz Wi-Fi only · no over-the-air updates (re-flash with the adapter) · full-build layout button, Bad Apple layout, settings password and offline screen are implemented but not yet individually confirmed on hardware · the simple build's setup flow is hardware-tested, its long-term running is less proven than the full build's.
+> **Limitations, up front:** 2.4 GHz Wi-Fi only · no over-the-air updates (re-flash with the adapter) · full-build layout button, Bad Apple layout, settings password and offline screen are implemented but not yet individually confirmed on hardware · the simple build's setup flow is hardware-tested, its long-term running is less proven than the full build's · full build v0.1.1's new setup page (location fields, per-boot network name) is not yet hardware-tested.
 
 ## Quick start
 

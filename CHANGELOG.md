@@ -49,7 +49,7 @@
 - The first-time setup page (192.168.4.1, behind the random per-boot AP password) now also takes latitude/longitude; the location and the learned time zone offset are the only things saved in flash. All other settings are fixed defaults in the code.
 - Not yet compiled in the Arduino IDE or tested on hardware — the full build below is the hardware-tested one.
 
-## 0.1.0 (first release; core functions confirmed on the author's hardware — Wi-Fi, time/weather display, and the settings page via IP — some features not yet individually confirmed on hardware)
+## 0.1.0 (first release; core functions confirmed on real hardware — Wi-Fi, time/weather display, and the settings page via IP — some features not yet individually confirmed on hardware)
 
 - Offline screen: after Wi-Fi has been down ~20 s, Detailed, Simple and Weather only show "No connection", the time and the date from the internal clock.
 - The clock keeps running when Wi-Fi drops and reconnects on its own instead of restarting; the time zone is saved in flash so the time stays correct after a restart. Wi-Fi power saving is turned off so the settings page answers reliably.
