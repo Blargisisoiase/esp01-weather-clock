@@ -4,7 +4,7 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Platform: ESP8266](https://img.shields.io/badge/platform-ESP8266%20%2F%20ESP--01-blue)
-![Full build](https://img.shields.io/badge/full%20build-v0.1.0-orange)
+![Full build](https://img.shields.io/badge/full%20build-v0.1.1-orange)
 ![Simple build](https://img.shields.io/badge/simple%20build-v0.3.6-lightgrey)
 
 The stock firmware for these kits is locked to a weather service that wants an account, an API key, and a phone verification that often never arrives. This firmware throws that out: weather comes from [Open-Meteo](https://open-meteo.com/) (free, keyless), time from NTP, and Wi-Fi setup happens from your phone or laptop in about a minute.
@@ -55,7 +55,7 @@ docs/                                             photos and wiring pictures
 
 ## Two builds: full and simple
 
-- **Full** (`firmware/weather_clock/`, v0.1.0) — **the main firmware.** Everything in [Features](#features) below, including the settings page on your home network. Flash this one unless you have a reason not to.
+- **Full** (`firmware/weather_clock/`, v0.1.1) — **the main firmware.** Everything in [Features](#features) below, including the settings page on your home network. Flash this one unless you have a reason not to.
 - **Simple** (`firmware/weather_clock_simple/`, v0.3.6) — an alternate build with the same screens but **no settings page on your network**; the clock's home-network IP is never shown. Instead, every boot opens a **setup window** first (below), where Wi-Fi and location are entered together and saved in flash. Everything else is fixed in the code at the defaults in the table below — change them in `defaultSettings()` and re-flash. Its setup flow is hardware-tested; it exists for people who want no web server on their network at all.
 
 ### Simple build setup window
@@ -193,8 +193,7 @@ Size: an earlier build of this firmware reported about 491 KB of code in flash (
 
 1. Power the clock. The screen shows a network name like **"WeatherClock-4821"** and a password such as `Pass: 12345678`. Both the name's number and the password are random and change every boot (a fresh name each time stops your laptop/phone reusing last boot's saved password and failing with a misleading "can't connect").
 2. On your phone or laptop, join the **WeatherClock-XXXX** network shown on the screen, with that password. If the phone says "no internet", stay connected and turn mobile data off.
-3. Open `http://192.168.4.1`, choose your **2.4 GHz** network, enter its password and save.
-   - **Simple build:** the same page also has **Latitude** and **Longitude** fields — fill those in before saving (decimal degrees, e.g. `33.8644` and `-118.0539`; long-press a spot in Google Maps to get them). The location is saved with the Wi-Fi.
+3. Open `http://192.168.4.1`, choose your **2.4 GHz** network, enter its password, and set **Latitude** and **Longitude** to your location before saving (decimal degrees, e.g. `33.8644` and `-118.0539`; long-press a spot in Google Maps to get them). Both builds ask for location on this page — the fields start prefilled with the previous location (a Cerritos, CA default on a fresh clock), so change them to yours; the location is saved with the Wi-Fi and the time zone follows it automatically.
 4. The clock reconnects and starts showing the time and weather. The full build also shows its IP address for 10 seconds (that's the settings page address); the simple build skips that because it has no settings page. On the full build the setup network only reappears if the saved Wi-Fi can't be reached or you press **Forget Wi-Fi**; on the simple build the setup window opens on **every** boot, so changing Wi-Fi or location later is just: power-cycle, join, edit, save.
 
 The setup window closes after 5 minutes (full build). Power-cycle to open it again. **Simple build:** the window opens on every boot instead (90 seconds on a power-on boot, with the progress-bar behavior described in "Two builds" above). If the simple build's saved network can't be reached after the window, the clock runs on its own and keeps retrying the saved network in the background every 30 seconds.
@@ -231,7 +230,7 @@ Settings:
 | Password | Optional (user name `admin`) |
 | Forget Wi-Fi | Clears the saved network and reopens setup |
 
-Saving restarts the clock (about 10 seconds). The defaults are Cerritos, CA; °F; 12-hour; mph; upside-down screen.
+Saving restarts the clock (about 10 seconds). Out of the box the defaults are °F, 12-hour, mph, upside-down screen, and a Cerritos, CA location prefilled on the setup page — first-time setup is where you replace that with your own location (above).
 
 The page answers a few seconds after the clock joins Wi-Fi. It may be slow for a second or two every 15 minutes while the clock fetches weather.
 

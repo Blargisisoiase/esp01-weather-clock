@@ -42,7 +42,7 @@ const int NUM_LAYOUTS = HAVE_BADAPPLE ? 5 : 4;   // Detailed, Simple, Clock only
 const int BTN_PIN = 3;                           // GPIO3 = the ESP-01's RX pin; free because Serial is TX-only
 
 // ---------------- Settings ----------------
-const char* FW_VERSION = "0.1.0";                  // shown at the bottom of the settings page
+const char* FW_VERSION = "0.1.1";                  // shown at the bottom of the settings page
 const char* AP_NAME = "WeatherClock";              // Wi-Fi setup network name
 const char* HOST_NAME = "weatherclock";            // reachable as http://weatherclock.local
 const unsigned long WEATHER_MS = 15UL * 60 * 1000; // weather refresh interval
@@ -111,6 +111,8 @@ bool haveOk = false, screenOff = false;
 int authFails = 0;                 // wrong-password counter for the settings page
 unsigned long lockUntilMs = 0;     // settings page locked until this time after too many failures
 char apPass[9] = "";               // random password for the setup network, new every boot
+char apName[20] = "";              // setup network name for this boot, e.g. "WeatherClock-4821" (unique per boot, see setup())
+bool setupPortalOpened = false;    // the setup page was shown during this boot
 const unsigned long STALE_MS   = 45UL * 60 * 1000;      // weather older than this = mark
 const unsigned long NOFETCH_MS = 2UL * 60 * 60 * 1000;  // no good weather for this long = restart
 
@@ -976,9 +978,36 @@ void showMessage(const char* l1, const char* l2, const char* l3) {
 }
 
 void configModeCallback(WiFiManager* wm) {
-  char l2[32];
-  snprintf(l2, sizeof l2, "Pass: %s", apPass);
-  showMessage("Join: WeatherClock", l2, "Open 192.168.4.1");
+  setupPortalOpened = true;
+  // Four lines (showMessage only fits three): the unique network name
+  // needs its own line to fit the 128 px width.
+  char l3[32];
+  snprintf(l3, sizeof l3, "Pass: %s", apPass);
+  d->clearBuffer();
+  d->setFont(u8g2_font_6x12_tr);
+  d->drawStr(0, 12, "Join:");
+  d->drawStr(0, 26, apName);
+  d->drawStr(0, 40, l3);
+  d->drawStr(0, 54, "Open 192.168.4.1");
+  d->sendBuffer();
+}
+
+// Location entered on the setup page, saved with the Wi-Fi. The fields are
+// prefilled with the current location (the Cerritos default on a fresh
+// clock), so first-time setup is where a new owner sets their own — the
+// preset is only a starting value, not the location they live with.
+// Invalid or unchanged values keep the existing location.
+void applySetupLocation(const char* latText, const char* lonText) {
+  if (!latText || !lonText) return;
+  char* end;
+  float la = strtof(latText, &end); if (end == latText) return;
+  float lo = strtof(lonText, &end); if (end == lonText) return;
+  if (isnan(la) || isnan(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) return;
+  if (la == cfg.lat && lo == cfg.lon) return;
+  cfg.lat = la; cfg.lon = lo;
+  cfg.tzKnown = 0; utcOffset = 0;   // relearn the time zone from the new location's weather
+  saveSettings();
+  Serial.printf("Setup location saved: %.4f, %.4f\n", cfg.lat, cfg.lon);
 }
 
 // ---------------- OLED pin detection ----------------
@@ -1228,10 +1257,25 @@ void setup() {
   wm.setConfigPortalTimeout(300);
   std::vector<const char*> menu = {"wifi", "exit"};   // hides the Update (firmware upload) button
   wm.setMenu(menu);
+  // Location fields on the same setup page as the Wi-Fi choice, prefilled
+  // with the current location so first-time setup sets Wi-Fi and location
+  // together (the settings page can change it again later).
+  char latText[16], lonText[16];
+  snprintf(latText, sizeof latText, "%.4f", cfg.lat);
+  snprintf(lonText, sizeof lonText, "%.4f", cfg.lon);
+  WiFiManagerParameter latParam("lat", "Latitude - change to your location (decimal degrees, e.g. 33.8644)", latText, 15);
+  WiFiManagerParameter lonParam("lon", "Longitude - change to your location (e.g. -118.0539)", lonText, 15);
+  wm.addParameter(&latParam);
+  wm.addParameter(&lonParam);
   snprintf(apPass, sizeof apPass, "%08lu", (unsigned long)(RANDOM_REG32 % 100000000UL));
+  // Unique setup-network name every boot ("WeatherClock-4821"), so a
+  // laptop/phone never reuses last boot's saved password against the new
+  // rotating one and fails with a misleading "can't connect".
+  snprintf(apName, sizeof apName, "%s-%04lu", AP_NAME, (unsigned long)(RANDOM_REG32 % 10000UL));
   bool saved = wm.getWiFiIsSaved();
   wm.setConfigPortalTimeout(saved ? 120 : 300);          // with a saved network, don't hold the clock up for long
-  bool connected = wm.autoConnect(AP_NAME, apPass);
+  bool connected = wm.autoConnect(apName, apPass);
+  if (setupPortalOpened) applySetupLocation(latParam.getValue(), lonParam.getValue());
   if (!connected && !saved) ESP.restart();               // nothing saved and nobody set one up: start over
 
   // From here the clock runs even if the network is down; it keeps trying to reconnect in loop()

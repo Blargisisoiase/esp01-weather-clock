@@ -1,5 +1,11 @@
 # Changelog
 
+## Full build 0.1.1
+
+- First-time setup now asks for location as well as Wi-Fi: Latitude/Longitude fields on the setup page (prefilled with the current location), saved with the Wi-Fi — a new owner no longer lives with the Cerritos preset until they find the settings page. The settings page can still change it later.
+- The setup network name is now unique every boot (WeatherClock-XXXX, like the simple build), so laptops/phones don't reuse a stale saved password against the rotating per-boot password.
+
+
 ## Simple build 0.3.6-simple
 
 - Join screen timing is now a bottom progress bar instead of status text, with the state model the project settled on: the bar drains over the full window while nobody has connected; connecting to the setup network stops the countdown and removes the bar (no timeout while connected); disconnecting after that starts a short 15-second grace bar, after which the portal is closed early (via the loop callback) and the clock boots normally — instead of the remaining time restarting at the full window length.
